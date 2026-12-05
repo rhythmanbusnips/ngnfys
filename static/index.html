@@ -1,0 +1,490 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QTrade — A股量化交易终端</title>
+  <link rel="stylesheet" href="css/tokens.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <!-- TradingView lightweight-charts (支持 panes) -->
+  <script src="/vendor/lightweight-charts-4.2.1.js"></script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+</head>
+<body>
+
+  <!-- ====== 决策台侧边导航 ====== -->
+  <nav class="deck-rail" id="deckRail" aria-label="工作区导航">
+    <div class="deck-brand" aria-label="QTrade"><span class="deck-brand-mark">Q</span><span>QTrade</span><button class="deck-close" id="navClose" type="button" aria-label="关闭导航">×</button></div>
+    <div class="deck-group-label">市场观察</div>
+    <button class="deck-item" data-page="market" title="行情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>行情</span></button>
+    <button class="deck-item" data-page="portal" title="门户"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>门户</span></button>
+    <button class="deck-item" data-page="pitch" title="决策"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>决策</span></button>
+    <div class="deck-group-label">策略研究</div>
+    <button class="deck-item" data-page="factors" title="因子库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2"/><path d="M8 2h8"/><path d="M7 14h10"/></svg><span>因子库</span></button>
+    <button class="deck-item" data-page="factorboard" title="因子仪表盘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg><span>因子仪表</span></button>
+    <button class="deck-item" data-page="probability" title="上涨研究"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>上涨研究</span></button>
+    <button class="deck-item" data-page="backtest" title="回测"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>回测</span></button>
+    <div class="deck-group-label">模拟与风险</div>
+    <button class="deck-item" data-page="training" title="训练营"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg><span>训练</span></button>
+    <button class="deck-item" data-page="autopaper" title="自动模拟盘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>模拟盘</span></button>
+    <button class="deck-item" data-page="risk" title="风控/复盘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/></svg><span>风控</span></button>
+    <div class="deck-group-label">运行管理</div>
+    <button class="deck-item" data-page="control" title="数据与运行"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg><span>数据与运行</span></button>
+  </nav>
+
+  <!-- ====== 工具栏 ====== -->
+  <header class="toolbar">
+    <button class="btn toolbar-toggle" id="navToggle" type="button" aria-controls="deckRail" aria-expanded="false" aria-label="展开导航">菜单</button>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Q<span>Trade</span></div>
+    <input type="text" id="searchInput" aria-label="搜索股票" placeholder="搜索代码或名称">
+    <button class="btn" id="btnRefresh">刷新</button>
+    <span class="live-badge" id="liveBadge" hidden>实时</span>
+    <span class="update-status" id="updateStatus" role="status" aria-live="polite" hidden></span>
+    <button class="btn toolbar-toggle" id="watchToggle" type="button" aria-controls="marketWatch" aria-expanded="false">股票列表</button>
+    <div class="spacer"></div>
+    <div class="clock" id="clock">--</div>
+  </header>
+
+  <!-- ====== 主内容区 ====== -->
+  <div class="main">
+
+    <!-- 左栏：股票列表 -->
+    <aside class="sidebar-left" id="marketWatch">
+      <div class="section-title">自选股 <span id="watchlistCount">(0)</span></div>
+      <div id="watchlistStocks"></div>
+      <div class="section-title">最近浏览</div>
+      <div id="recentStocks"></div>
+      <div class="section-title">全部 A 股 <span id="stockCount">(--)</span></div>
+      <div class="stock-list" id="stockList">
+        <div class="stock-item loading">加载中...</div>
+      </div>
+    </aside>
+
+    <!-- 中间：图表 -->
+    <section class="chart-area">
+      <div class="chart-header">
+        <span class="sym-name" id="symName">——</span>
+        <span class="sym-price" id="symPrice">——</span>
+        <span class="sym-chg" id="symChg">——</span>
+        <div class="indicator-toggles" id="indicatorToggles">
+          <span class="ind-tag active" data-ind="ma">MA</span>
+          <span class="ind-tag" data-ind="boll">BOLL</span>
+          <span class="ind-tag" data-ind="macd">MACD</span>
+          <span class="ind-tag" data-ind="rsi">RSI</span>
+        </div>
+        <button class="btn" id="btnWatchlist" title="加入/移除自选">⭐ 加自选</button>
+      </div>
+      <div class="chart-container" id="chartContainer"></div>
+    </section>
+
+    <!-- 右栏：行情详情 -->
+    <aside class="sidebar-right">
+      <div class="card">
+        <h3>行情报价</h3>
+        <div class="quote-row"><span class="label">名称</span><span class="value" id="qName">——</span></div>
+        <div class="quote-row"><span class="label">今开</span><span class="value" id="qOpen">——</span></div>
+        <div class="quote-row"><span class="label">最高</span><span class="value" id="qHigh">——</span></div>
+        <div class="quote-row"><span class="label">最低</span><span class="value" id="qLow">——</span></div>
+        <div class="quote-row"><span class="label">60日最高</span><span class="value" id="qH60">——</span></div>
+        <div class="quote-row"><span class="label">60日最低</span><span class="value" id="qL60">——</span></div>
+        <div class="quote-row"><span class="label">20日均量</span><span class="value" id="qVol">——</span></div>
+        <div class="quote-row"><span class="label">换手率</span><span class="value" id="qTurnover">——</span></div>
+        <div class="quote-row"><span class="label">行情时间</span><span class="value" id="qTime">——</span></div>
+      </div>
+      <div class="card">
+        <h3>盘中信号预览</h3>
+        <p class="muted">仅供观察；正式因子、决策及模拟盘以核验后的收盘数据为准。</p>
+        <div id="signalLines">
+          <div class="signal-line muted">请选择股票</div>
+        </div>
+      </div>
+      <button class="btn accent wide" id="btnQuickBacktest">快速回测当前股票</button>
+    </aside>
+  </div>
+
+  <!-- ====== 回测对话框 ====== -->
+  <div class="modal-overlay" id="backtestModal" hidden>
+    <div class="modal">
+      <h2>📈 策略回测</h2>
+      <label for="btSymbol">股票代码</label>
+      <input type="text" id="btSymbol" placeholder="如 000001">
+      <label for="btStrategy">策略</label>
+      <select id="btStrategy">
+        <option value="dual_ma">双均线 (dual_ma)</option>
+        <option value="factor_score">因子打分 (factor_score)</option>
+        <option value="trend_5d">五日趋势 (trend_5d)</option>
+        <option value="bollinger">布林带 (bollinger)</option>
+        <option value="bb_rsi">布林+RSI (bb_rsi)</option>
+        <option value="pullback_20d">缩量回调20日 (pullback_20d)</option>
+        <option value="pullback_deep">深度回调 (pullback_deep)</option>
+        <option value="breakout">突破策略 (breakout)</option>
+        <option value="rsi_layered">RSI分层买入 (rsi_layered)</option>
+        <option value="reversal_20">超跌反弹20日 (reversal_20)</option>
+        <option value="reversal_combo">超跌反弹增强 (reversal_combo)</option>
+        <option value="turtle">海龟交易法 (turtle·vnpy)</option>
+        <option value="supertrend">超级趋势 (supertrend)</option>
+        <option value="dual_thrust">Dual Thrust 突破</option>
+        <option value="boll_reversion">布林均值回归 (boll_reversion)</option>
+        <option value="factor_score_custom">自定义因子回测 (factor_score_custom)</option>
+      </select>
+      <div class="param-row" id="customFactorsRow" hidden style="margin-top:8px">
+        <input type="text" id="btFactors" placeholder="因子名（逗号分隔，如 std20,mom20,rsi_revert）" style="flex:2;min-width:0">
+        <input type="text" id="btWeights" placeholder="权重（逗号分隔，与因子对齐，如 -1,1,1）" style="flex:1;min-width:0">
+      </div>
+      <div class="param-row">
+        <div>
+          <label for="btCapital">初始资金</label>
+          <input type="number" id="btCapital" value="100000">
+        </div>
+        <div>
+          <label for="btCommission">手续费 (%)</label>
+          <input type="number" id="btCommission" value="0.03" step="0.01">
+        </div>
+        <div>
+          <label for="btStopLoss">止损 (%)</label>
+          <input type="number" id="btStopLoss" value="5" step="0.5">
+        </div>
+        <div>
+          <label for="btTakeProfit">止盈 (%)</label>
+          <input type="number" id="btTakeProfit" value="15" step="0.5">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnCloseBacktest">取消</button>
+        <button class="btn primary" id="btnRunBacktest">🚀 运行回测</button>
+      </div>
+      <div class="result-area" id="btResult" hidden></div>
+    </div>
+  </div>
+
+  <!-- ====== K线训练营 ====== -->
+  <div class="training-overlay" id="trainingOverlay" hidden>
+    <div class="training-header">
+      <div class="training-title">🎯 K线训练营</div>
+      <div class="training-tabs" id="trainingTabs" aria-label="训练模式">
+        <button type="button" class="tr-tab active" data-mode="guess" aria-pressed="true">猜涨跌</button>
+        <button type="button" class="tr-tab" data-mode="trade" aria-pressed="false">买卖点</button>
+        <button type="button" class="tr-tab" data-mode="replay" aria-pressed="false">逐根复盘</button>
+      </div>
+      <div class="training-stats">
+        <span class="stat">得分 <b id="trScore">0</b></span>
+        <span class="stat">连对 <b id="trStreak">0</b></span>
+        <span class="stat">最佳 <b id="trBest">0</b></span>
+      </div>
+      <div class="training-controls">
+        <label class="tr-label" id="trHorizonWrap">预测天数
+          <select id="trHorizon">
+            <option value="3">3 天</option>
+            <option value="5" selected>5 天</option>
+            <option value="10">10 天</option>
+            <option value="20">20 天</option>
+          </select>
+        </label>
+        <button class="btn" id="trClose">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="training-hint" id="trHint">已加载 K 线，请判断未来走势</div>
+    <div class="training-chart" id="trainingChart"></div>
+
+    <!-- 模式：猜涨跌 -->
+    <div class="training-actions" id="trActionsGuess" hidden>
+      <button class="btn tr-big up" id="trUp">📈 看涨</button>
+      <button class="btn tr-big down" id="trDown">📉 看跌</button>
+    </div>
+
+    <!-- 模式：买卖点训练 -->
+    <div class="training-actions" id="trActionsTrade" hidden>
+      <div class="trade-palette">
+        <button class="btn tr-big up" id="trBuy">🟢 买入</button>
+        <button class="btn tr-big down" id="trSell">🔴 卖出</button>
+        <button class="btn" id="trUndo">↩ 撤销</button>
+        <button class="btn primary" id="trFinish">✅ 完成结算</button>
+      </div>
+      <div class="trade-status" id="trTradeStatus">点击图上位置标记买卖点（先买后卖，最多 10 个点）</div>
+    </div>
+
+    <!-- 模式：逐根复盘 -->
+    <div class="training-actions" id="trActionsReplay" hidden>
+      <div class="replay-palette">
+        <button class="btn tr-big up" id="rpBuy">🟢 买入</button>
+        <button class="btn tr-big up" id="rpAdd">➕ 加仓</button>
+        <button class="btn tr-big down" id="rpCut">➖ 减仓</button>
+        <button class="btn tr-big down" id="rpClear">⛔ 清仓</button>
+        <button class="btn" id="rpHold">⏸ 持有</button>
+        <button class="btn primary" id="rpNext">➡ 下一根</button>
+      </div>
+      <div class="replay-status" id="rpStatus">持有 0 股 | 成本 -- | 浮盈 -- | 现金 --</div>
+    </div>
+
+    <div class="training-result" id="trResult" hidden></div>
+  </div>
+
+  <!-- ====== 自动模拟盘 ====== -->
+  <div class="auto-overlay" id="autoPaperOverlay" hidden>
+    <div class="auto-header">
+      <div class="auto-title">⚙️ 模拟盘</div>
+      <div class="auto-status" id="autoStatusBadge">加载中...</div>
+      <div class="auto-controls">
+        <label class="auto-label">交易模式
+          <select id="autoExecutionMode">
+            <option value="manual">手动交易</option>
+            <option value="auto" selected>策略自动</option>
+            <option value="confirm">人工确认</option>
+          </select>
+        </label>
+        <label class="auto-label">信号源
+          <select id="autoSignalMode"></select>
+        </label>
+        <button class="btn" id="autoBtnToggle">▶ 启动自动交易</button>
+        <button class="btn" id="autoBtnRun">⚡ 立即跑一轮</button>
+        <button class="btn danger" id="autoBtnReset">🗑 清仓重置</button>
+        <button class="btn" id="autoBtnClose">✕ 关闭</button>
+      </div>
+    </div>
+
+    <div class="auto-error" id="autoError" hidden></div>
+    <p class="muted" id="autoExecutionPhase" style="padding:0 24px" aria-live="polite">收盘后生成信号，下一交易时段使用有效实时价模拟成交。</p>
+    <div class="auto-metrics" id="autoMetrics">
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">总资产</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">累计收益</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">现金</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">持仓市值</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">仓位</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">股票池</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">上次轮询</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+      <div class="auto-metric loading">
+        <div class="auto-metric-label">运行状态</div>
+        <div class="auto-metric-value">--</div>
+      </div>
+    </div>
+
+    <div class="auto-body">
+      <section class="auto-card auto-card-wide" id="autoManualCard" hidden>
+        <div class="auto-card-title">手动买卖</div>
+        <p class="muted">按当日有效实时行情模拟成交。买入须为100股的整数倍；当日买入次日可卖。手动模式不自动止盈止损，休市期间不受理订单。</p>
+        <form id="autoManualForm" class="paper-manual-form">
+          <label>股票代码<input id="autoManualSymbol" name="symbol" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="例如 000001" required></label>
+          <label>方向<select id="autoManualSide" name="side"><option value="buy">买入</option><option value="sell">卖出</option></select></label>
+          <label>数量（股）<input id="autoManualQty" name="qty" type="number" min="1" max="10000000" step="1" value="100" required></label>
+          <button class="btn" type="submit" id="autoManualSubmit">提交模拟订单</button>
+        </form>
+        <p class="muted" id="autoManualSession" aria-live="polite"></p>
+        <p class="muted" id="autoManualFeedback" role="status"></p>
+      </section>
+      <section class="auto-card auto-card-wide">
+        <div class="auto-card-title">交易建议与待执行订单 <span id="autoPendingCount"></span></div>
+        <p class="muted" id="autoPendingHelp">旧行情、休市或行情断线时等待；目标日结束后信号失效。止盈止损由收盘信号触发后，在下一交易时段执行。</p>
+        <div class="auto-table-wrap"><table class="auto-table" id="autoPendingTable">
+          <thead><tr><th>代码</th><th>方向</th><th>信号日</th><th>执行日</th><th>状态 / 理由</th><th>操作</th></tr></thead><tbody></tbody>
+        </table></div>
+      </section>
+      <section class="auto-card auto-card-wide">
+        <div class="auto-card-title">建议处理记录</div>
+        <div class="auto-table-wrap"><table class="auto-table" id="autoOrderHistory">
+          <thead><tr><th>代码</th><th>方向</th><th>执行日</th><th>结果</th><th>理由</th></tr></thead><tbody></tbody>
+        </table></div>
+      </section>
+      <section class="auto-card auto-card-wide">
+        <div class="auto-card-title">候选名单次日核对</div>
+        <p class="muted">自动保存上涨研究名单。开盘前冻结的名单用于前瞻验证；事后生成的名单单独标注。此表统计收盘涨跌，不代表模拟交易收益。</p>
+        <div class="auto-table-wrap"><table class="auto-table" id="autoResearchTable">
+          <thead><tr><th>信号日</th><th>目标日</th><th>记录类型</th><th>前10名上涨</th><th>前100名上涨</th><th>核对状态</th></tr></thead><tbody></tbody>
+        </table></div>
+      </section>
+      <section class="auto-card auto-card-wide">
+        <div class="auto-card-title">📦 当前持仓 <span id="autoPosCount"></span></div>
+        <div class="auto-table-wrap">
+          <table class="auto-table" id="autoPosTable">
+            <thead>
+              <tr>
+                <th>代码</th>
+                <th class="num">数量</th>
+                <th class="num">买入价</th>
+                <th class="num">现价</th>
+                <th class="num">目标价(止盈)</th>
+                <th class="num">止损价</th>
+                <th class="num">盈亏</th>
+                <th class="num">市值</th>
+                <th>买入时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="auto-card auto-card-wide">
+        <div class="auto-card-title">🕐 最近交易 <span id="autoTradeCount"></span></div>
+        <div class="auto-table-wrap">
+          <table class="auto-table" id="autoTradeTable">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>方向</th>
+                <th>代码</th>
+                <th class="num">价格</th>
+                <th class="num">数量</th>
+                <th class="num">盈亏</th>
+                <th>原因</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="auto-card auto-card-wide">
+        <div class="auto-card-title">📈 资金曲线</div>
+        <div class="auto-equity-wrap">
+          <svg id="autoEquityChart" viewBox="0 0 720 160" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ====== 因子库页面 ====== -->
+  <div class="auto-overlay" id="pageFactors" hidden>
+    <div class="auto-header">
+      <div class="auto-title">🧬 因子库</div>
+      <div class="auto-status" id="factorSym">已保存方案</div>
+      <div class="auto-controls">
+        <button class="btn" id="btnFactorClose">✕ 返回行情</button>
+      </div>
+    </div>
+    <div class="auto-error" id="factorError" hidden></div>
+    <div class="auto-body">
+      <section class="auto-card auto-card-wide factor-library-toolbar">
+        <div class="auto-card-title">已保存的筛选方案</div>
+        <p class="muted" id="factorLibraryEmpty" hidden>请到因子仪表设置条件并保存。</p>
+        <button class="btn primary" id="btnOpenFactorBoard">前往因子仪表</button>
+      </section>
+      <div class="factor-library-list" id="factorLibraryList" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ====== 风控 / 远期验证页面 ====== -->
+  <div class="auto-overlay" id="pageRisk" hidden>
+    <div class="auto-header">
+      <div class="auto-title">🛡 风控 / 远期验证</div>
+      <div class="auto-status">自动模拟盘风控门禁</div>
+      <div class="auto-controls">
+        <button class="btn" id="btnRiskClose">✕ 返回行情</button>
+      </div>
+    </div>
+    <div class="auto-error" id="riskError" hidden></div>
+    <div class="auto-body" id="riskBody"></div>
+  </div>
+
+  <!-- ====== QTrade 门户（可选本地底座）===== -->
+  <div class="auto-overlay embedded-page" id="pagePortal" hidden>
+    <div class="auto-header">
+      <div class="auto-title">QTrade 门户</div>
+      <div class="auto-status" id="portalHint">QTrade 已验证收盘快照</div>
+      <div class="auto-controls"><button class="btn" id="btnPortalClose">返回行情</button></div>
+    </div>
+    <iframe id="iframePortal" class="embedded-deck-frame" src="/portal" title="QTrade 门户"></iframe>
+  </div>
+
+  <!-- ====== QTrade 决策台（可选本地底座）===== -->
+  <div class="auto-overlay embedded-page" id="pagePitch" hidden>
+    <div class="auto-header">
+      <div class="auto-title">QTrade 决策</div>
+      <div class="auto-status">QTrade 已验证收盘快照</div>
+      <div class="auto-controls"><button class="btn" id="btnPitchClose">返回行情</button></div>
+    </div>
+    <iframe id="iframePitch" class="embedded-deck-frame" src="/research.html?view=decisions" title="QTrade 决策台"></iframe>
+  </div>
+
+  <!-- ====== QTrade 因子仪表盘（可选本地底座）===== -->
+  <div class="auto-overlay embedded-page" id="pageFactorBoard" hidden>
+    <div class="auto-header">
+      <div class="auto-title">QTrade 因子仪表盘</div>
+      <div class="auto-status">QTrade 已验证收盘快照</div>
+      <div class="auto-controls"><button class="btn" id="btnFactorBoardClose">返回行情</button></div>
+    </div>
+    <section class="factor-filter-panel" id="factorFilterPanel">
+      <button class="factor-filter-toggle" id="factorFilterToggle" type="button" aria-expanded="true" aria-controls="factorFilterBody">筛选并保存方案</button>
+      <div class="factor-filter-body" id="factorFilterBody">
+        <div class="factor-filter-grid">
+          <label class="factor-filter-field">状态<select id="factorStatusFilter" multiple size="2" aria-label="因子状态"></select></label>
+          <label class="factor-filter-field">使用层<select id="factorUsageFilter" multiple size="2" aria-label="因子使用层"></select></label>
+          <label class="factor-filter-field">生命周期<select id="factorLifecycleFilter" multiple size="2" aria-label="因子生命周期"></select></label>
+          <label class="factor-filter-field">ICIR120 最小<input id="factorIcirMin" type="number" step="any" inputmode="decimal"></label>
+          <label class="factor-filter-field">ICIR120 最大<input id="factorIcirMax" type="number" step="any" inputmode="decimal"></label>
+          <label class="factor-filter-field">拥挤度最大<input id="factorCrowdingMax" type="number" step="any" inputmode="decimal"></label>
+          <label class="factor-filter-field factor-filter-wide">关键词<input id="factorKeyword" type="text" maxlength="120" autocomplete="off" placeholder="名称或标签"></label>
+        </div>
+        <div class="factor-filter-actions">
+          <button class="btn" id="btnFactorFilterClear" type="button">清空</button>
+          <button class="btn primary" id="btnFactorPreview" type="button">预览</button>
+          <input id="factorPlanName" type="text" maxlength="120" placeholder="方案名称（保存必填）" aria-label="方案名称">
+          <input id="factorPlanDescription" type="text" maxlength="500" placeholder="说明（可选）" aria-label="方案说明">
+          <button class="btn accent" id="btnFactorSave" type="button">保存方案</button>
+        </div>
+        <div class="factor-filter-hint muted" id="factorCapabilitiesHint" role="status" aria-live="polite">正在读取同日因子条件…</div>
+        <div class="factor-filter-message" id="factorFilterMessage" role="status" aria-live="polite" hidden></div>
+        <div class="factor-preview" id="factorPreview" hidden>
+          <span class="factor-preview-count" id="factorPreviewCount"></span>
+          <span class="factor-preview-date muted" id="factorPreviewDate"></span>
+          <div class="factor-chip-list" id="factorPreviewFactors"></div>
+        </div>
+      </div>
+    </section>
+    <iframe id="iframeFactorBoard" class="embedded-deck-frame" src="/research.html?view=factors" title="QTrade 因子仪表盘"></iframe>
+  </div>
+
+  <!-- ====== 下一交易日上涨研究 ====== -->
+  <div class="auto-overlay embedded-page" id="pageProbability" hidden>
+    <div class="auto-header">
+      <div class="auto-title">下一交易日上涨研究</div>
+      <div class="auto-status">研究概率 · 未验证</div>
+      <div class="auto-controls"><button class="btn" id="btnProbabilityClose">返回行情</button></div>
+    </div>
+    <iframe id="iframeProbability" class="embedded-deck-frame" src="/probability.html" title="下一交易日上涨研究"></iframe>
+  </div>
+
+  <!-- ====== QTrade 控制台（可选本地底座）===== -->
+  <div class="auto-overlay embedded-page" id="pageControl" hidden>
+    <div class="auto-header">
+      <div class="auto-title">数据与运行</div>
+      <div class="auto-status">本地只读控制台</div>
+      <div class="auto-controls">
+        <a class="btn external-link" href="http://127.0.0.1:3080" target="_blank" rel="noopener">GUI ↗</a>
+        <button class="btn" id="btnControlClose">返回行情</button>
+      </div>
+    </div>
+    <iframe id="iframeControl" class="embedded-deck-frame" src="/control" title="QTrade 控制台"></iframe>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/chart.js?v=2"></script>
+  <script src="js/training.js?v=2"></script>
+  <script src="js/auto_paper.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

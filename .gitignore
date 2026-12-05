@@ -1,0 +1,87 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ---- Node / Electron ----
+electron/node_modules/
+
+# ---- 运行时状态 ----
+*.log
+stderr.log
+ai_paper_state.json
+auto_paper_state.json
+auto_paper_state.json.tmp
+*.engine.lock
+
+# ---- 大型数据产物（可由程序重新生成）----
+strategy_compare.json
+rsi_layered_results.json
+*.pkl
+
+# ---- 临时测试数据 ----
+test_small*.csv
+failover_test_out.txt
+
+# ---- 量化框架数据缓存 ----
+data/cache/*.csv
+
+# ---- 模型产物 ----
+models/*.joblib
+models/*.pt
+models/*.pth
+
+# ---- 日志 ----
+logs/*.log
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.swp
+
+# ---- OS ----
+Thumbs.db
+.DS_Store
+
+# ---- Claude 会话记录 ----
+*.jsonl
+
+# ---- 结果 CSV ----
+results/*.csv
+
+# ---- 环境 ----
+.env
+.venv/
+venv/
+
+# ---- 一次性工具脚本 ----
+_apply_fixes.py
+_fix.py
+
+# ---- 分析产物（子目录）----
+results/factor_mining/
+results/factor_study/
+results/short_term/
+
+# ---- 旧版桌面终端（远程根目录已有新版 qtrade-desktop）----
+src/qtrade/desktop/
+src/qtrade/desktop_legacy/
+
+# ---- vendored deepseek-harness-quant (external base, fetch separately) ----
+third_party/
+
+# ---- generated data / runtime state ----
+data/cache/*.db
+data/cache/*.db-*
+data/factorpool/
+output/
+report/
+logs/
+auto_paper_state.db
+auto_paper_meta.json
+*.engine.lock

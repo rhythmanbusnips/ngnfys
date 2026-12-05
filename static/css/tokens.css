@@ -1,0 +1,36 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+/* QTrade unified research terminal tokens. */
+:root {
+  color-scheme: dark;
+  --qt-dark-page: #0b111b; --qt-dark-panel: #101a27; --qt-dark-panel-raised: #172332;
+  --qt-dark-input: #172332; --qt-dark-line: #223143; --qt-dark-text: #e4edf7;
+  --qt-dark-muted: #9aabbe; --qt-dark-dim: #7f93aa;
+
+  --qt-bg-primary: var(--qt-dark-page); --qt-bg-secondary: #0e1723;
+  --qt-bg-card: var(--qt-dark-panel); --qt-bg-input: var(--qt-dark-input);
+  --qt-bg-elev: var(--qt-dark-panel-raised); --qt-border: var(--qt-dark-line);
+  --qt-line: rgba(158, 175, 197, .16);
+  /* A-share convention: red rises, green falls. */
+  --qt-color-up: #ff7685; --qt-color-up-glow: rgba(255, 118, 133, .14);
+  --qt-color-down: #58c7a1; --qt-color-down-glow: rgba(88, 199, 161, .14);
+  --qt-color-brand: #59d6c3; --qt-color-brand-strong: #3fb9a8; --qt-color-signal: #ecc178;
+  --qt-color-success: #58c7a1; --qt-color-error: #ff7685;
+  --qt-color-indicator-alt: #8da9ec; --qt-color-up-guide: rgba(255, 118, 133, .5);
+  --qt-color-down-guide: rgba(88, 199, 161, .5);
+  --qt-text: var(--qt-dark-text); --qt-text-secondary: var(--qt-dark-muted); --qt-text-dim: var(--qt-dark-dim);
+
+  --qt-font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', -apple-system, sans-serif;
+  --qt-font-mono: 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  --qt-space-1: 4px; --qt-space-2: 8px; --qt-space-3: 12px; --qt-space-4: 16px;
+  --qt-space-5: 20px; --qt-space-6: 24px;
+  --qt-radius-sm: 4px; --qt-radius-md: 6px; --qt-radius-lg: 8px; --qt-radius-pill: 999px;
+  --qt-shadow-card: none;
+  --qt-shadow-hover: none;
+  --qt-z-rail: 300; --qt-z-overlay: 210; --qt-z-modal: 400;
+  --qt-ease-out: cubic-bezier(.16, 1, .3, 1); --qt-ease-hover: cubic-bezier(.33, 1, .68, 1);
+  --qt-motion-fast: 120ms; --qt-motion-normal: 180ms; --qt-motion-slow: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --qt-motion-fast: 0ms; --qt-motion-normal: 0ms; --qt-motion-slow: 0ms; }
+}
